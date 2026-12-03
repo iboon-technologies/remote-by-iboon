@@ -2128,6 +2128,22 @@ fn apply_iboon_branding() {
         "disable-settings": "Y",
         "disable-ab": "Y",
         "disable-account": "Y",
+        // What a session may do, before iBoon Agent says otherwise. RustDesk
+        // counts an unset `enable-*` as allowed, so a machine whose Agent
+        // never got to set them (or a session the helper did not configure)
+        // would allow everything. The Agent's helper sets each of these per
+        // session from what was approved (`--option`), which a default does
+        // not stop.
+        "default-settings": {
+            "enable-keyboard": "N",
+            "enable-clipboard": "N",
+            "enable-file-transfer": "N",
+            "enable-audio": "N",
+            "enable-tunnel": "N",
+            "enable-remote-restart": "N",
+            "enable-record-session": "N",
+            "enable-block-input": "N"
+        },
         "override-settings": {
             "custom-rendezvous-server": IBOON_ID_SERVER,
             "relay-server": IBOON_RELAY_SERVER,
@@ -2140,6 +2156,14 @@ fn apply_iboon_branding() {
             // session gets in; no click-to-accept, no temporary password.
             "verification-method": "use-permanent-password",
             "approve-mode": "password",
+            // Never part of a TeamViewer by iBoon session, so off for good,
+            // whatever anybody sets: a terminal, the camera, the remote
+            // printer and privacy mode (audit 2026-11-10 batch B H3; the
+            // Agent's helper also sets them off per session).
+            "enable-terminal": "N",
+            "enable-camera": "N",
+            "enable-remote-printer": "N",
+            "enable-privacy-mode": "N",
             // With the settings page gone, iBoon Agent still configures each
             // session through `--password` / `--option`.
             "allow-command-line-settings-when-settings-disabled": "Y",

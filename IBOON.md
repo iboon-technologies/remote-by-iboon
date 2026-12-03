@@ -23,6 +23,7 @@ the build itself is attached to that tag's GitHub release.
 | Name: `RemoteByiBoon` internally on Windows (exe, service, install folder, IPC), `rustdesk` on Linux; "TeamViewer by iBoon" wherever people read it (see the table below) | `src/common.rs` (`IBOON_DISPLAY_NAME`, `get_display_app_name`, `apply_iboon_branding`), `src/lang.rs`, `flutter/lib/consts.dart` and its three uses, `flutter/windows/runner/Runner.rc`, `Cargo.toml` |
 | iBoon's own RustDesk server and key built in | `src/common.rs` (`IBOON_*`, overridable at build time with the env vars of the same names) |
 | No settings page, address book or RustDesk account; RustDesk's own update check off; only a one-time password gets in; command-line settings still allowed (iBoon Agent configures each session with them) | `src/common.rs` |
+| Session permissions off unless iBoon Agent turns them on: terminal, camera, remote printer and privacy mode are off for good (`override-settings`, no session ever uses them); keyboard/mouse, clipboard, file transfer, audio, tunnel, remote restart, recording and block-input default to off (`default-settings`) and the Agent's helper sets each per session from what was approved | `src/common.rs` (`apply_iboon_branding`) |
 | Icons | the approved TeamViewer by iBoon artwork, as files (the list is in `res/iboon/make_icons.py`, which no longer draws anything) |
 | Installed-apps name, installer title, shortcuts, service display name | `res/msi/preprocess.py` (`--display-name`, `DisplayProduct`), `res/msi/Package/Package.wxs`, `res/msi/Package/Components/Folders.wxs` |
 | CI: Windows x64 MSI and Linux x86_64 .deb only | `res/iboon/make_workflow.py` generates `.github/workflows/iboon-build.yml` from upstream's `flutter-build.yml`; `iboon-release.yml` runs it on `iboon-*` tags |
@@ -75,6 +76,18 @@ Then pin the new MSI/.deb hashes in iboon-agent (`src-tauri/rustdesk-pins.json`)
 and upload them with its `scripts/upload-rustdesk.mjs`. A rebuild of the same
 RustDesk version is tagged `iboon-<version>-<n+1>`; the Agent reinstalls when
 its pinned release differs from the one it last installed.
+
+## Still owed (2026-12-03)
+
+- **Upstream is ahead**: this branch is on RustDesk 1.4.9; upstream has
+  1.5.x (1.5.3). Rebase with the steps above, then a new Agent pin. Needs an
+  Agent release to reach anybody.
+- **Unsigned Windows binaries**: the signing step in `iboon-build.yml` runs
+  only when `SIGN_BASE_URL` is set, and it is not, so the MSI meets SmartScreen
+  and, on some machines, Code Integrity. Needs a signing certificate (a user
+  decision: the no-paid-tools rule applies).
+- **No macOS build** yet (the Mac mini runner could build it).
+- Releases are marked pre-release.
 
 ## Licence
 
